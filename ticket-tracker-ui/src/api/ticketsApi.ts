@@ -8,6 +8,29 @@ import type {
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5041').replace(/\/+$/, '');
 const TICKETS_ENDPOINT = `${API_BASE_URL}/api/tickets`;
 
+interface PagedTicketsResponse {
+  items?: unknown;
+  data?: unknown;
+  tickets?: unknown;
+  results?: unknown;
+  value?: unknown;
+}
+
+function normalizeTicketList(payload: unknown): Ticket[] {
+  if (Array.isArray(payload)) {
+    return payload as Ticket[];
+  }
+  if (payload && typeof payload === 'object') {
+    const paged = payload as PagedTicketsResponse;
+    if (Array.isArray(paged.items)) return paged.items as Ticket[];
+    if (Array.isArray(paged.data)) return paged.data as Ticket[];
+    if (Array.isArray(paged.tickets)) return paged.tickets as Ticket[];
+    if (Array.isArray(paged.results)) return paged.results as Ticket[];
+    if (Array.isArray(paged.value)) return paged.value as Ticket[];
+  }
+  return [];
+}
+
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
@@ -42,10 +65,10 @@ function buildQueryString(filters?: TicketFilterParams): string {
 }
 
 export const ticketsApi = {
-  getAll(filters?: TicketFilterParams): Promise<Ticket[]> {
-    return fetch(`${TICKETS_ENDPOINT}${buildQueryString(filters)}`).then((res) =>
-      handleResponse<Ticket[]>(res),
-    );
+  async getAll(filters?: TicketFilterParams): Promise<Ticket[]> {
+    const res = await fetch(`${TICKETS_ENDPOINT}${buildQueryString(filters)}`);
+    const raw = await handleResponse<Ticket[] | PagedTicketsResponse>(res);
+    return normalizeTicketList(raw);
   },
 
   create(payload: CreateTicketRequest): Promise<Ticket> {

@@ -34,7 +34,9 @@ export function TicketList({
   onDelete,
   onStatusChange,
 }: TicketListProps) {
-  if (isLoading && tickets.length === 0) {
+  const ticketItems = Array.isArray(tickets) ? tickets : [];
+
+  if (isLoading && ticketItems.length === 0) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-xs">
         <p className="text-sm font-medium text-slate-600">Loading support tickets...</p>
@@ -42,7 +44,7 @@ export function TicketList({
     );
   }
 
-  if (!isLoading && tickets.length === 0) {
+  if (!isLoading && ticketItems.length === 0) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-xs">
         <p className="text-sm font-semibold text-slate-800">No tickets match your criteria</p>
@@ -80,16 +82,13 @@ export function TicketList({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 bg-white">
-            {tickets.map((ticket) => {
+            {ticketItems.map((ticket) => {
               const isRowBusy = busyTicketId === ticket.id;
               const priorityLabel =
                 PRIORITY_OPTIONS.find((p) => p.value === ticket.priority)?.label ?? ticket.priority;
 
               return (
-                <tr
-                  key={ticket.id}
-                  className="transition hover:bg-slate-50/80"
-                >
+                <tr key={ticket.id} className="transition hover:bg-slate-50/80">
                   <td className="max-w-md px-4 py-3.5 align-top">
                     <div className="flex items-baseline gap-2">
                       <span className="font-mono text-xs text-slate-400">#{ticket.id}</span>
@@ -111,9 +110,7 @@ export function TicketList({
                         aria-label={`Change status for ticket ${ticket.id}`}
                         value={ticket.status}
                         disabled={isRowBusy}
-                        onChange={(e) =>
-                          onStatusChange(ticket.id, e.target.value as TicketStatus)
-                        }
+                        onChange={(e) => onStatusChange(ticket.id, e.target.value as TicketStatus)}
                         className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 focus:border-slate-900 focus:outline-none disabled:opacity-50"
                       >
                         {STATUS_OPTIONS.map((opt) => (
@@ -134,7 +131,9 @@ export function TicketList({
                   </td>
 
                   <td className="px-4 py-3.5 align-top whitespace-nowrap text-xs text-slate-600">
-                    {ticket.assignee?.trim() ? ticket.assignee : (
+                    {ticket.assignee?.trim() ? (
+                      ticket.assignee
+                    ) : (
                       <span className="italic text-slate-400">Unassigned</span>
                     )}
                   </td>

@@ -33,7 +33,7 @@ export function App() {
     setError(null);
     try {
       const data = await ticketsApi.getAll(activeFilters);
-      setTickets(data);
+      setTickets(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load tickets.');
     } finally {
@@ -50,11 +50,12 @@ export function App() {
   }, [filters, loadTickets]);
 
   const summaryCounts = useMemo(() => {
+    const list = Array.isArray(tickets) ? tickets : [];
     return {
-      total: tickets.length,
-      open: tickets.filter((t) => t.status === 'Open').length,
-      inProgress: tickets.filter((t) => t.status === 'InProgress').length,
-      resolved: tickets.filter((t) => t.status === 'Resolved').length,
+      total: list.length,
+      open: list.filter((t) => t.status === 'Open').length,
+      inProgress: list.filter((t) => t.status === 'InProgress').length,
+      resolved: list.filter((t) => t.status === 'Resolved').length,
     };
   }, [tickets]);
 
