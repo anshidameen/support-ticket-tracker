@@ -1,0 +1,33 @@
+# .NET build outputs & test artifacts
+**/[Bb]in/
+**/[Oo]bj/
+**/[Tt]est[Rr]esults/
+**/[Ll]ogs/
+*.nupkg
+*.snupkg
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+project.lock.json
+project.assets.json
+
+# Visual Studio / VS Code / JetBrains Rider
+.vs/
+.vscode/
+.idea/
+
+# Node / React + TypeScript (ticket-tracker-ui)
+**/node_modules/
+**/dist/
+**/dist-ssr/
+*.local
+
+# Environment files with secrets or local overrides
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
